@@ -32,9 +32,9 @@ def reference_directory() -> Path | None:
 def pytest_collection_modifyitems(config, items):
     """Skip tests needing Hyperion, or a solver binary, when they are absent.
 
-    Hyperion is not a dependency of this package -- no released version can
-    build models on NumPy 2 -- and the Fortran solvers are not installable with
-    pip at all. Both are therefore optional, and CI runs without either.
+    Hyperion is an optional dependency of this package, and the Fortran
+    solvers are not installable with pip at all. Both are therefore optional,
+    and CI runs without either.
     """
     try:
         import hyperion  # noqa: F401

@@ -8,38 +8,39 @@ That gives the library and the command line tool: the geometry, the tabulation
 reader and writer, post-processing, plotting and comparison. Reading and
 analysing an existing tabulation needs nothing further.
 
-Computing *new* tabulations needs Hyperion, which comes in two parts and is not
-a dependency of this package.
+Computing *new* tabulations needs Hyperion, version 1.0 or later, which comes in
+two parts.
 
 ## Hyperion's Python package
 
-The current release on PyPI, 0.9.11 of April 2024, calls `np.string_` when
-writing a model. NumPy 2.0 removed it, so that release cannot build models on
-NumPy 2 or later. Upstream has fixed this but has not released since, so for now
-install from source:
-
 ```bash
-git clone https://github.com/hyperion-rt/hyperion.git
-pip install ./hyperion
+pip install 'dust-compendium[hyperion]'
 ```
 
-There is deliberately no `hyperion` extra on this package: no version that `pip`
-can resolve works, and an extra that always fails would be worse than saying so
-here.
+The extra installs Hyperion 1.0 or later from PyPI, as a binary wheel. Earlier
+releases will not do: 0.9.11 calls `np.string_` when writing a model, which
+NumPy 2.0 removed.
 
 ## Hyperion's solvers
 
 The radiative transfer itself is done by Fortran programs — `hyperion_cyl` for
 the cylindrical grids used here, and `hyperion_cyl_mpi` for the parallel
-version. They are in neither the wheel nor the sdist install, and must be built
-from the same source tree:
+version. They are not in the wheel, and must be built from source, at the same
+version as the Python package:
 
 ```bash
+git clone --branch v1.0.0 --recurse-submodules https://github.com/hyperion-rt/hyperion.git
 cd hyperion
 ./configure --prefix=$PREFIX
-make
+make -j 8
 make install
 ```
+
+From 1.0, `configure` compiles with `-O2` and link-time optimization by default
+when the compiler is gfortran. Earlier versions gave gfortran no optimization
+flag at all, so a solver built from a pre-1.0 checkout runs at `-O0`. Measured on
+these models, the 1.0 solvers are several times faster; see the changelog.
+Rebuild any older solvers.
 
 `configure` finds HDF5 through `h5fc` and MPI through `mpif90`, so both need to
 be on `PATH` before running it. Put `$PREFIX/bin` on `PATH` afterwards;
@@ -92,6 +93,10 @@ dust-compendium grains hyperion-dust-0.1.0
 That writes the five files into `hyperion-dust-0.1.0/dust_files`, which is where
 the configurations look for them. It takes a couple of seconds.
 
+`hyperion-dust` 0.2 and later can now build these files itself, through
+`hyperion_dust.get_dust_filename`. Its files are identical to the ones `grains`
+writes, dataset for dataset, so either may be used.
+
 ## On a cluster
 
 A real campaign is tens of thousands of models and hundreds of gigabytes of
@@ -126,12 +131,10 @@ both to satisfy `configure` and to build the parallel solver, which a real
 campaign does want -- see below.
 
 ```bash
-pip install dust-compendium
+pip install 'dust-compendium[hyperion]'   # the front-end is needed by `collect`, not by `run`
 
-git clone https://github.com/hyperion-rt/hyperion.git
+git clone --branch v1.0.0 --recurse-submodules https://github.com/hyperion-rt/hyperion.git
 cd hyperion
-git submodule update --init --recursive
-pip install .                      # needed by `collect`, not by `run`
 
 ./configure --prefix=$CONDA_PREFIX
 make cyl_serial cyl_mpi            # these models are axisymmetric
@@ -173,16 +176,16 @@ With `mpif90` but no `h5pfc`, `configure` compiles the parallel solver as
 wrapper with the MPI compiler underneath. That works, and needs no
 parallel-HDF5 build; the solver does its own I/O marshalling through ranks.
 
-Build the solvers from the same checkout the Python package was installed from.
-That package writes the model inputs and the solver reads them, and keeping both
-at one version removes a class of confusing failure. Installing into
+Build the solvers at the same version as the Python package. That package writes
+the model inputs and the solver reads them, and keeping both at one version
+removes a class of confusing failure. Installing into
 `$CONDA_PREFIX` means activating the environment is enough to put the solver on
 `PATH` with its libraries alongside.
 
 conda-forge also carries a `hyperion-fortran` package, which would supply the
-solvers without building anything. It is worth a try, but it is the released
-0.9.11 while the Python package has to be newer than that, and a model input
-written by one version is not guaranteed to be read by another. A mismatch shows
+solvers without building anything. Check that its version matches the Python
+package: a model input written by one version is not guaranteed to be read by
+another. A mismatch shows
 up immediately: the solver either refuses the input or writes an output with an
 empty peeled group, which `run` reports rather than passing over.
 

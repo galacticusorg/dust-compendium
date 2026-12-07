@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Hyperion 1.0 or later is now required for computing tabulations, and its
+  Python front-end can be installed with `pip install 'dust-compendium[hyperion]'`.
+  It is the first release that writes models on NumPy 2, so the install from an
+  upstream checkout is no longer needed. The solvers still have to be built from
+  source; the installation notes now build them from the `v1.0.0` tag.
+- Rebuild any pre-1.0 solvers. Hyperion's `configure` gave gfortran no
+  optimization flag before 1.0, so those solvers ran at `-O0`; 1.0 builds at
+  `-O2` with link-time optimization. On twelve calibration models (10,000
+  photons, three wavelengths, serial), 1.0 ran 2.0-5.5 times faster, with the
+  largest gains at the highest optical depths: 2.9 times for spheroid dust at
+  τ = 100 and 5.5 times for disk dust at τ = 10⁴. The models without dust or
+  with τ ≤ 1 gave bit-identical SEDs. The rest agreed within the Monte Carlo
+  uncertainties: rms 0.86σ, at most 3.1σ, over 1,656 fluxes. A four-process MPI
+  run agreed with the serial one to rms 0.81σ.
+- Under MPI, Hyperion 1.0 gives process `k` the seed `seed - k`, where earlier
+  versions used `seed + k`. Parallel runs therefore do not reproduce the random
+  sequences of the version 2 tabulations. Serial runs, and process 0, are
+  unchanged.
+
 ## 0.2.0
 
 The release the compendium re-run was computed with. Everything in
