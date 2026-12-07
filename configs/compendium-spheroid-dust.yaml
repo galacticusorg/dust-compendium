@@ -65,3 +65,16 @@ tabulation:
   inclinations: {minimum: 0.0, maximum: 90.0, count: 23, spacing: cosine}
   photons: 100000
   seed: -653
+  # Skip peel-offs that cannot contribute. Hyperion estimates each cell's
+  # minimum optical depth to escape, with 100 rays per cell, and photons in
+  # cells with no way out below 50 are not peeled off. Measured over 48 models
+  # spanning the spheroid optical depths and sizes, this halves the cost
+  # (up to 10x for single models) with no detectable change in the
+  # attenuations: every cell it hides has a converged escape optical depth of
+  # at least ~46, so what it drops is below e^-46 of a photon's weight.
+  # Hyperion 1.0 counts a peel-off stopped at the cap at ~e^-50 of its
+  # weight rather than dropping it. That can leave a ~1e-22 floor where the
+  # true transmission is far smaller (hyperion-rt/hyperion#328). None was seen
+  # with the escape estimate on, but check for it before fitting in the log.
+  escapeRaysPerCell: 100
+  peeloffTauMax: 50.0

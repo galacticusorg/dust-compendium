@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+
+- `peeloffTauMax` and `escapeRaysPerCell` in `tabulation`, passing Hyperion
+  1.0's peel-off optical depth cap and its estimate of each cell's minimum
+  optical depth to escape through to every model. With the estimate, photons in
+  cells with no way out below the cap are not peeled off at all. Both default to
+  Hyperion's own behaviour: a cap of 1000 and no estimate.
+
 ### Changed
 
 - Hyperion 1.0 or later is now required for computing tabulations, and its

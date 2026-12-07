@@ -241,6 +241,24 @@ class ModelSpec:
     mrw_gamma: float = 1.0
     """Start the random walk where the nearest cell wall is further than this
     many Rosseland mean free paths."""
+    peeloff_tau_max: float = 1000.0
+    """Optical depth beyond which Hyperion stops following a peeled-off photon.
+
+    Its contribution is attenuated by ``exp(-tau)``, so the default of 1000 --
+    Hyperion's own, from 1.0 -- changes nothing: that is exactly zero in double
+    precision. A lower value trades contributions smaller than
+    ``exp(-peeloff_tau_max)`` of the emitted light for speed.
+    """
+    escape_rays_per_cell: int | None = None
+    """Rays per cell for Hyperion's estimate of the minimum optical depth to
+    escape each cell, or ``None`` not to make one.
+
+    With the estimate, photons in cells from which no path out has an optical
+    depth below :attr:`peeloff_tau_max` are not peeled off at all, which saves
+    tracing rays that could contribute nothing. The estimate is taken from a
+    finite set of rays and can only be too high, never too low, so too few rays
+    can hide a cell which does have a way out: check it against a run without.
+    """
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "wavelengths", np.atleast_1d(np.asarray(self.wavelengths, float)))
@@ -251,6 +269,10 @@ class ModelSpec:
             raise ValueError(f"photons must be positive, got {self.photons}")
         if self.mrw_gamma <= 0.0:
             raise ValueError(f"mrw gamma must be positive, got {self.mrw_gamma}")
+        if self.peeloff_tau_max <= 0.0:
+            raise ValueError(f"peel-off optical depth limit must be positive, got {self.peeloff_tau_max}")
+        if self.escape_rays_per_cell is not None and self.escape_rays_per_cell <= 0:
+            raise ValueError(f"escape rays per cell must be positive, got {self.escape_rays_per_cell}")
         # Validates the inclinations, and the emitter through stellar_emission's
         # own checks when the model is built.
         viewing_angles(self.inclinations)

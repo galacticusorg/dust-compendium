@@ -212,3 +212,22 @@ def test_the_random_walk_setting_reaches_every_model():
 def test_the_random_walk_is_off_by_default():
     for run in list(campaign().runs())[:3]:
         assert run.spec.mrw is False
+
+
+def test_the_peel_off_settings_reach_every_model():
+    text = (
+        PUBLISHED
+        + """tabulation:
+  peeloffTauMax: 50.0
+  escapeRaysPerCell: 20
+"""
+    )
+    for run in list(campaign(text).runs())[:3]:
+        assert run.spec.peeloff_tau_max == pytest.approx(50.0)
+        assert run.spec.escape_rays_per_cell == 20
+
+
+def test_the_escape_estimate_is_off_by_default():
+    for run in list(campaign().runs())[:3]:
+        assert run.spec.escape_rays_per_cell is None
+        assert run.spec.peeloff_tau_max == pytest.approx(1000.0)

@@ -267,3 +267,20 @@ class TestModifiedRandomWalk:
     def test_a_non_positive_gamma_is_rejected(self):
         with pytest.raises(ValueError, match="mrw gamma must be positive"):
             ModelSpec(galaxy(), "disk", {"disk": 1.0}, mrw_gamma=0.0)
+
+
+class TestPeelOffLimits:
+    """Hyperion's default limit, and no escape estimate, unless asked for."""
+
+    def test_the_defaults_change_nothing(self):
+        spec = ModelSpec(galaxy(), "disk", {"disk": 1.0})
+        assert spec.peeloff_tau_max == pytest.approx(1000.0)
+        assert spec.escape_rays_per_cell is None
+
+    def test_a_non_positive_limit_is_rejected(self):
+        with pytest.raises(ValueError, match="peel-off optical depth limit must be positive"):
+            ModelSpec(galaxy(), "disk", {"disk": 1.0}, peeloff_tau_max=0.0)
+
+    def test_a_non_positive_ray_count_is_rejected(self):
+        with pytest.raises(ValueError, match="escape rays per cell must be positive"):
+            ModelSpec(galaxy(), "disk", {"disk": 1.0}, escape_rays_per_cell=0)

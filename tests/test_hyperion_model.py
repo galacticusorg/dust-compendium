@@ -170,6 +170,32 @@ class TestModifiedRandomWalk:
                     assert handle.attrs["mrw_gamma"] == pytest.approx(1.0)
 
 
+def test_the_peel_off_settings_reach_the_model(tmp_path, dust):
+    """Both are recorded as attributes, so they can be checked directly."""
+    import h5py
+
+    from dustcompendium.hyperion_model import write_model
+
+    for rays in (None, 7):
+        spec = ModelSpec(
+            galaxy(),
+            "disk",
+            {"disk": 1.0},
+            wavelengths=np.array([0.55]),
+            inclinations=np.array([90.0]),
+            photons=10,
+            peeloff_tau_max=50.0,
+            escape_rays_per_cell=rays,
+        )
+        path = tmp_path / f"escape_{rays}.hdf5"
+        write_model(spec, dust, str(path), radial_cells=5, vertical_cells=5)
+        with h5py.File(path, "r") as handle:
+            assert handle.attrs["peeloff_tau_max"] == pytest.approx(50.0)
+            assert handle.attrs["compute_escape_column_density"] == (b"no" if rays is None else b"yes")
+            if rays is not None:
+                assert handle.attrs["escape_rays_per_cell"] == rays
+
+
 class TestDustLinking:
     """Whether the grain properties are copied into each model or linked to.
 
