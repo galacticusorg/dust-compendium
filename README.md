@@ -22,12 +22,11 @@ pip install dust-compendium
 ```
 
 That gives the library and the command line tool. Computing *new* tabulations
-additionally needs Hyperion, in two parts, neither of which is a dependency of
-this package:
+additionally needs Hyperion 1.0 or later, in two parts:
 
-- its **Python front-end**, which has to come from source for now — the current
-  PyPI release calls `np.string_` when writing a model, which NumPy 2 removed;
-- its **Fortran solvers**, which `pip` does not install at all.
+- its **Python front-end**, through `pip install 'dust-compendium[hyperion]'`;
+- its **Fortran solvers**, which `pip` does not install at all, and which have
+  to be built from source.
 
 See [the installation notes](https://dust-compendium.readthedocs.io/en/latest/installation.html).
 

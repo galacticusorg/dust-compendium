@@ -244,6 +244,8 @@ class Campaign:
                         seed=seed,
                         mrw=tabulation.mrw,
                         mrw_gamma=tabulation.mrw_gamma,
+                        peeloff_tau_max=tabulation.peeloff_tau_max,
+                        escape_rays_per_cell=tabulation.escape_rays_per_cell,
                     ),
                 )
 

@@ -116,6 +116,10 @@ def build_model(
     if spec.mrw:
         model.set_mrw(True, gamma=spec.mrw_gamma)
 
+    model.set_max_peeloff_optical_depth(spec.peeloff_tau_max)
+    if spec.escape_rays_per_cell is not None:
+        model.set_compute_escape_column_density(True, rays_per_cell=spec.escape_rays_per_cell)
+
     # The solver otherwise copies the whole input -- grain optics included --
     # into its output, so an output is as large as a self-contained input however
     # the input itself was written. Linking instead leaves the output holding

@@ -231,6 +231,13 @@ class TabulationConfig(_Base):
     optically thick regions. An approximation: check it against a run without it
     before trusting a tabulation computed with it."""
     mrw_gamma: float = Field(default=1.0, gt=0.0)
+    peeloff_tau_max: float = Field(default=1000.0, gt=0.0)
+    """Optical depth beyond which a peeled-off photon is no longer followed. The
+    default changes nothing, since exp(-1000) is zero in double precision."""
+    escape_rays_per_cell: int | None = Field(default=None, gt=0)
+    """Estimate the minimum optical depth to escape each cell with this many rays
+    per cell, and skip peeling off photons from cells it hides. Off by default.
+    The estimate errs only high, so check it against a run without."""
 
 
 class CampaignConfig(_Base):

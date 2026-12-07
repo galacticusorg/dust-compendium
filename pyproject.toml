@@ -33,12 +33,12 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Note: there is deliberately no `hyperion` extra. No release of Hyperion can
-# currently build models on NumPy >= 2 -- the latest (0.9.11, April 2024) calls
-# `np.string_`, which NumPy 2.0 removed -- and the fix exists only on unreleased
-# upstream master. A `pip install` cannot reach that, and the Fortran solvers are
-# not pip-installable at all, so Hyperion is documented as a manual source
-# install rather than promised as an extra that cannot resolve.
+# Hyperion's Python front-end, which `grains`, `build` and `collect` need. 1.0 is
+# the first release that can write models on NumPy >= 2 (0.9.11 calls
+# `np.string_`, which NumPy 2.0 removed). The Fortran solvers that `run` needs
+# are still not pip-installable and have to be built from source; see the
+# installation notes.
+hyperion = ["hyperion>=1.0"]
 plots = ["matplotlib>=3.7"]
 docs  = ["sphinx>=7.0", "myst-parser>=2.0", "sphinx-book-theme", "sphinx-autodoc-typehints"]
 # ruff is pinned exactly, and must match the `ruff-pre-commit` rev in

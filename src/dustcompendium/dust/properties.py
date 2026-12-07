@@ -48,9 +48,7 @@ def load_dust(file_name: str) -> Any:
     Raises
     ------
     ImportError
-        If Hyperion is not installed. See the installation notes in the README:
-        no released version can build models on NumPy 2, so it has to come from
-        source for now.
+        If Hyperion is not installed; see the installation notes.
     """
     try:
         from hyperion.dust import SphericalDust
